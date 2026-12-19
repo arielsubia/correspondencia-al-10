@@ -398,7 +398,7 @@ export default function HomePage() {
                   <div className="h-[360px] flex flex-col items-center justify-center text-center px-4">
                     <div className="relative mb-5 flex h-16 w-16 items-center justify-center rounded-full border-4 border-[#4FA3D9]/30 border-t-[#0F233D] animate-spin" />
                     <p className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-bold text-[#0F233D]">
-                      Los cebollitas están entregando tu carta...
+                      Tu carta está llegando al más allá, donde reside el Diego
                     </p>
                     <p className="mt-2 text-sm text-[#435B78] max-w-sm">
                       Cruzando el potrero hasta el cielo celeste y blanco del
@@ -449,9 +449,14 @@ export default function HomePage() {
                           <p className="text-xs text-[#435B78] italic line-clamp-2 max-w-md">
                             Tu carta: &ldquo;{postalActual.carta}&rdquo;
                           </p>
-                          <p className="font-[family-name:var(--font-handwriting)] text-2xl sm:text-3xl font-bold text-[#0F233D] shrink-0">
-                            {postalActual.respuesta.firma}
-                          </p>
+                          <Image
+                            src="/diego-firma.png"
+                            alt={postalActual.respuesta.firma}
+                            width={160}
+                            height={124}
+                            unoptimized
+                            className="h-20 sm:h-24 w-auto object-contain self-end shrink-0"
+                          />
                         </div>
                       </div>
                     </div>
@@ -525,11 +530,23 @@ export default function HomePage() {
                             &ldquo;{item.carta}&rdquo;
                           </p>
 
-                          <div className="rounded-lg bg-white/90 border border-[#D4A017]/30 p-3 text-xs sm:text-sm text-[#0F233D]">
-                            <span className="font-bold text-[#2A82B8]">
-                              Respuesta del 10:{" "}
-                            </span>
-                            <span>{item.respuesta.mensaje}</span>
+                          <div className="rounded-lg bg-white/90 border border-[#D4A017]/30 p-3 text-xs sm:text-sm text-[#0F233D] space-y-2">
+                            <div>
+                              <span className="font-bold text-[#2A82B8]">
+                                Respuesta del 10:{" "}
+                              </span>
+                              <span>{item.respuesta.mensaje}</span>
+                            </div>
+                            <div className="flex justify-end">
+                              <Image
+                                src="/diego-firma.png"
+                                alt={item.respuesta.firma}
+                                width={120}
+                                height={93}
+                                unoptimized
+                                className="h-12 w-auto object-contain"
+                              />
+                            </div>
                           </div>
                         </li>
                       ))}
