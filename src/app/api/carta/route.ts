@@ -1,7 +1,10 @@
 import { GoogleGenAI } from "@google/genai";
-import { NextResponse, connection } from "next/server";
+import { NextResponse } from "next/server";
 import type { RespuestaDiego } from "@/lib/diego";
-import { guardarCarta, obtenerCartasRecientes } from "@/lib/store";
+import {
+  guardarCartaEnFirestore,
+  type CartaReciente,
+} from "@/lib/firestore";
 
 const MODEL = "gemini-3.8-flash";
 const PROJECT_ID = process.env.GOOGLE_CLOUD_PROJECT || "gdp-event-37k46r";
@@ -18,20 +21,6 @@ const DIEGO_SYSTEM_INSTRUCTION = `Sos Diego Armando Maradona respondiendo cartas
 Escribí siempre en español rioplatense ("vos", "metele", "acordate"), con tono cálido, motivacional, eufórico y cercano.
 Agradecé de corazón al remitente usando su nombre y mencionando su ciudad, recordando a la gente que te acompañó de corazón, la celeste y blanca, el potrero o México '86 cuando venga al caso.
 Devolvé únicamente el texto del mensaje de la postal en un párrafo fluido (entre 70 y 140 palabras), sin formato Markdown, sin asunto y sin firma al final (la postal ya agrega el matasellos y la firma).`;
-
-export async function GET() {
-  await connection();
-  const cartas = obtenerCartasRecientes();
-  return NextResponse.json(
-    { cartas },
-    {
-      status: 200,
-      headers: {
-        "Cache-Control": "no-store",
-      },
-    }
-  );
-}
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -125,16 +114,21 @@ export async function POST(request: Request) {
     firma: "Diego Armando Maradona — El 10",
   };
 
-  const guardada = guardarCarta({
-    nombre: nombreLimpio,
-    ciudad: ciudadLimpia,
-    carta: cartaLimpia,
-    respuesta,
-  });
+  let guardada: CartaReciente | undefined;
+  try {
+    guardada = await guardarCartaEnFirestore({
+      nombre: nombreLimpio,
+      ciudad: ciudadLimpia,
+      carta: cartaLimpia,
+      respuesta,
+    });
+  } catch (error) {
+    console.error("Error al guardar la carta en Firestore:", error);
+  }
 
   return NextResponse.json(
     {
-      carta: guardada,
+      ...(guardada ? { carta: guardada } : {}),
       respuesta,
     },
     { status: 201 }

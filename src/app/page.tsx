@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
 import type { RespuestaDiego } from "@/lib/diego";
-import type { CartaGuardada } from "@/lib/store";
+import type { CartaReciente } from "@/lib/firestore";
+
+type CartaRecienteItem = CartaReciente & { carta?: string };
 
 const MAX_CARACTERES = 500;
 
@@ -31,16 +33,16 @@ export default function HomePage() {
     ciudad: string;
     carta: string;
     respuesta: RespuestaDiego;
-    creadaEn?: string;
+    createdAt?: string;
   } | null>(null);
 
-  const [cartasRecientes, setCartasRecientes] = useState<CartaGuardada[]>([]);
+  const [cartasRecientes, setCartasRecientes] = useState<CartaRecienteItem[]>([]);
 
   async function cargarRecientes() {
     try {
-      const res = await fetch("/api/carta", { cache: "no-store" });
+      const res = await fetch("/api/cartas", { cache: "no-store" });
       if (!res.ok) return;
-      const data = (await res.json()) as { cartas?: CartaGuardada[] };
+      const data = (await res.json()) as { cartas?: CartaRecienteItem[] };
       if (Array.isArray(data.cartas)) {
         setCartasRecientes(data.cartas);
       }
@@ -56,9 +58,9 @@ export default function HomePage() {
 
     async function inicializarRecientes() {
       try {
-        const res = await fetch("/api/carta", { cache: "no-store" });
+        const res = await fetch("/api/cartas", { cache: "no-store" });
         if (!res.ok) return;
-        const data = (await res.json()) as { cartas?: CartaGuardada[] };
+        const data = (await res.json()) as { cartas?: CartaRecienteItem[] };
         if (activo && Array.isArray(data.cartas)) {
           setCartasRecientes(data.cartas);
         }
@@ -114,7 +116,7 @@ export default function HomePage() {
 
       const data = (await res.json()) as {
         error?: string;
-        carta?: CartaGuardada;
+        carta?: CartaRecienteItem;
         respuesta?: RespuestaDiego;
       };
 
@@ -128,7 +130,7 @@ export default function HomePage() {
         ciudad: ciudadLimpia,
         carta: cartaLimpia,
         respuesta: data.respuesta,
-        creadaEn: data.carta?.creadaEn,
+        createdAt: data.carta?.createdAt,
       });
 
       if (data.carta) {
@@ -513,10 +515,10 @@ export default function HomePage() {
                               </span>
                             </div>
                             <time
-                              dateTime={item.creadaEn}
+                              dateTime={item.createdAt}
                               className="text-xs text-[#435B78]"
                             >
-                              {new Date(item.creadaEn).toLocaleTimeString(
+                              {new Date(item.createdAt).toLocaleTimeString(
                                 "es-AR",
                                 {
                                   hour: "2-digit",
@@ -526,9 +528,11 @@ export default function HomePage() {
                             </time>
                           </div>
 
-                          <p className="text-sm text-[#1E3552] leading-relaxed mb-2.5">
-                            &ldquo;{item.carta}&rdquo;
-                          </p>
+                          {item.carta && (
+                            <p className="text-sm text-[#1E3552] leading-relaxed mb-2.5">
+                              &ldquo;{item.carta}&rdquo;
+                            </p>
+                          )}
 
                           <div className="rounded-lg bg-white/90 border border-[#D4A017]/30 p-3 text-xs sm:text-sm text-[#0F233D] space-y-2">
                             <div>

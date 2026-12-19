@@ -22,6 +22,10 @@ Luego abrí [http://localhost:3000](http://localhost:3000).
 
 ## Despliegue en Google Cloud Run
 
+- **URL en producción:** https://correspondencia-al-10-631783035514.us-central1.run.app
+- **Servicio de datos:** Google Cloud Firestore (`@google-cloud/firestore` con ADC, colección `cartas`)
+- **Repositorio en GitHub:** https://github.com/arielsubia/correspondencia-al-10
+
 El proyecto incluye `output: "standalone"` en `next.config.ts` y un `Dockerfile` multi-etapa configurado para escuchar en `0.0.0.0:8080`.
 
 ```bash
