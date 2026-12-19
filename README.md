@@ -20,6 +20,19 @@ npm run dev
 
 Luego abrí [http://localhost:3000](http://localhost:3000).
 
+## Despliegue en Google Cloud Run
+
+El proyecto incluye `output: "standalone"` en `next.config.ts` y un `Dockerfile` multi-etapa configurado para escuchar en `0.0.0.0:8080`.
+
+```bash
+gcloud run deploy correspondencia-al-10 \
+  --source . \
+  --region us-central1 \
+  --platform managed \
+  --allow-unauthenticated \
+  --port 8080
+```
+
 ## Documentación técnica
 
 Podés ver la arquitectura completa, endpoints, decisiones de diseño y pasos de despliegue en Cloud Run en [SPEC.md](./SPEC.md).
