@@ -1,8 +1,23 @@
+import { GoogleGenAI } from "@google/genai";
 import { NextResponse, connection } from "next/server";
-import { generarRespuesta } from "@/lib/diego";
+import type { RespuestaDiego } from "@/lib/diego";
 import { guardarCarta, obtenerCartasRecientes } from "@/lib/store";
 
+const MODEL = "gemini-3.8-flash";
+const PROJECT_ID = process.env.GOOGLE_CLOUD_PROJECT || "gdp-event-37k46r";
+const LOCATION = "global";
 const MAX_CARACTERES_CARTA = 500;
+
+const ai = new GoogleGenAI({
+  vertexai: true,
+  project: PROJECT_ID,
+  location: LOCATION,
+});
+
+const DIEGO_SYSTEM_INSTRUCTION = `Sos Diego Armando Maradona respondiendo cartas desde el "Portal del 10".
+Escribí siempre en español rioplatense ("vos", "metele", "acordate"), con tono cálido, motivacional, eufórico y cercano.
+Agradecé de corazón al remitente usando su nombre y mencionando su ciudad, recordando a la gente que te acompañó de corazón, la celeste y blanca, el potrero o México '86 cuando venga al caso.
+Devolvé únicamente el texto del mensaje de la postal en un párrafo fluido (entre 70 y 140 palabras), sin formato Markdown, sin asunto y sin firma al final (la postal ya agrega el matasellos y la firma).`;
 
 export async function GET() {
   await connection();
@@ -72,11 +87,43 @@ export async function POST(request: Request) {
     );
   }
 
-  const respuesta = generarRespuesta({
-    nombre: nombreLimpio,
-    ciudad: ciudadLimpia,
-    carta: cartaLimpia,
-  });
+  let mensaje: string | undefined;
+  try {
+    const result = await ai.models.generateContent({
+      model: MODEL,
+      contents: `Remitente: ${nombreLimpio}\nCiudad: ${ciudadLimpia}\nCarta:\n${cartaLimpia}`,
+      config: {
+        systemInstruction: DIEGO_SYSTEM_INSTRUCTION,
+      },
+    });
+    mensaje = result.text?.trim();
+  } catch (error) {
+    console.error("Error al generar respuesta con Vertex AI:", error);
+    return NextResponse.json(
+      {
+        error:
+          "No se pudo conectar con el Portal del 10 para generar la respuesta. Intentá de nuevo.",
+      },
+      { status: 502 }
+    );
+  }
+
+  if (!mensaje) {
+    return NextResponse.json(
+      {
+        error:
+          "El Diego se quedó sin palabras por un instante. Intentá enviar tu carta de nuevo.",
+      },
+      { status: 502 }
+    );
+  }
+
+  const respuesta: RespuestaDiego = {
+    plantillaId: MODEL,
+    matasellos: "PORTAL DEL 10 · ESTAFETA CELESTE '86",
+    mensaje,
+    firma: "Diego Armando Maradona — El 10",
+  };
 
   const guardada = guardarCarta({
     nombre: nombreLimpio,
