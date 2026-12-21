@@ -4,6 +4,10 @@ Aplicación web en homenaje a Diego Armando Maradona con estética de la Argenti
 
 Proyecto desarrollado como parte de un curso de **CódigoFacilito**, listo para ejecutarse en local o desplegarse en **Google Cloud Run**.
 
+## Arquitectura
+
+![Arquitectura](./docs/arquitectura.png)
+
 ## Stack
 
 - **Next.js** (App Router, `output: "standalone"`)
